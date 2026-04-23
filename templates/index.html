@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+    <title>Sathwik AI Interview Assistant</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #0f172a;
+            color: white;
+            display: flex;
+            justify-content: center;
+            margin-top: 60px;
+        }
+
+        .chat-box {
+            width: 600px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 80px;
+            padding: 10px;
+            border-radius: 8px;
+            border: none;
+            margin-top: 10px;
+        }
+
+        button {
+            margin-top: 10px;
+            padding: 10px 20px;
+            background: #22c55e;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .response {
+            margin-top: 20px;
+            background: #1e293b;
+            padding: 15px;
+            border-radius: 8px;
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <div class="chat-box">
+        <h2>Interview Sathwik's AI Assistant</h2>
+
+        ```
+        <textarea id="msg" placeholder="Ask about experience, salary, architecture..."></textarea>
+        <button onclick="send()">Ask</button>
+
+        <div id="reply" class="response" style="height:350px; overflow:auto;"></div>
+        ```
+
+    </div>
+
+    <script>
+        async function send() {
+
+            let textarea = document.getElementById("msg");
+            let message = textarea.value;
+
+            if (!message) return;
+
+            let box = document.getElementById("reply");
+
+            box.innerHTML += `<div style="margin-top:10px"><b>You:</b> ${message}</div>`;
+
+            box.innerHTML += `<div id="loading">Assistant is thinking...</div>`;
+
+            textarea.value = "";
+
+            let res = await fetch("/sms-interview", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ message })
+            });
+
+            let data = await res.json();
+
+            document.getElementById("loading").remove();
+
+            box.innerHTML += `<div style="color:#22c55e;margin-bottom:15px"><b>Assistant:</b> ${data.reply}</div>`;
+
+            box.scrollTop = box.scrollHeight;
+        }
+    </script>
+
+</body>
+
+</html>
